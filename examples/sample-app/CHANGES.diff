@@ -1,0 +1,48 @@
+--- before/app.py	2026-10-19 15:17:17
++++ after/app.py	2026-10-19 15:17:26
+@@ -4,6 +4,8 @@
+ import sys
+ import urllib.request
+ 
++from orbit_telemetry import observe, usage
++
+ DOCS = [
+     "Refunds are issued to the original payment method within 5 business days.",
+     "Annual plans can be cancelled at any time; unused months are refunded pro rata.",
+@@ -16,20 +18,24 @@
+ OLLAMA = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
+ 
+ 
++@observe
+ def retrieve(question):
+     words = {w.strip(".,?!").lower() for w in question.split() if len(w) > 3}
+     scored = sorted(((sum(w in d.lower() for w in words), d) for d in DOCS), key=lambda x: -x[0])
+     return [d for score, d in scored if score > 0][:3]
+ 
+ 
++@observe
+ def rerank(docs):
+     return sorted(docs, key=len)  # prefer the most specific (shortest) documents
+ 
+ 
++@observe(mock=True)
+ def mock_generate(question, context):
+     return "Based on our docs: " + " ".join(context) if context else "I could not find that in the docs."
+ 
+ 
++@observe(model=MODEL, provider="ollama")
+ def chat_model(question, context):
+     prompt = ("Answer using only this context. If it isn't there, say you don't know.\n\n"
+               "Context:\n" + "\n".join(f"- {c}" for c in context) + f"\n\nQuestion: {question}")
+@@ -41,9 +47,11 @@
+             data = json.load(resp)
+     except OSError as exc:
+         raise RuntimeError(f"Ollama is not reachable at {OLLAMA}. Start it, or run with SAMPLE_MOCK=1.") from exc
++    usage(data.get("prompt_eval_count"), data.get("eval_count"))
+     return data["message"]["content"].strip()
+ 
+ 
++@observe
+ def ask(question):
+     context = rerank(retrieve(question))
+     if os.getenv("SAMPLE_MOCK") == "1":

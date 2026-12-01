@@ -1,0 +1,34 @@
+# ORBIT local state
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local credentials and dependencies
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Tooling
+.hyperframes/
+node_modules/
+
+# Launch video work files
+brag-output-*/
+.gstack/
+
+# Packaging
+dist/
+build/
+*.egg-info/
+
+# demo videos and their audio/image assets: hosted outside the repo
+brag-output/

@@ -1,0 +1,7 @@
+{
+  "_note": "Explicit prices used for cost estimates. Model ids must match gen_ai.request.model exactly. Costs are only computed when a call reports both input and output token counts. Models not listed here show cost as unknown. Add hosted models with prices from your provider's pricing page.",
+  "currency": "USD",
+  "models": {
+    "llama3.1:8b": {"input_per_million": 0, "output_per_million": 0}
+  }
+}
